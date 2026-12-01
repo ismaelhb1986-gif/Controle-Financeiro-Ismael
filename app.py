@@ -4,6 +4,7 @@ from streamlit_option_menu import option_menu
 import pandas as pd
 import calendar
 import os
+import html
 import hashlib
 from datetime import datetime, timedelta, timezone
 
@@ -23,11 +24,27 @@ st.markdown("""
             touch-action: manipulation;
         }
 
+        /* --- 2. Reset de Fundo, Margens e Fontes Globais --- */
+        .stApp {
+            background-color: #f8fafc !important; 
+            font-family: 'Inter', sans-serif !important;
+        }
+        
+        .block-container {
+            padding-top: 2.2rem !important;
+            padding-bottom: 2rem !important;
+        }
+        header[data-testid="stHeader"] { background-color: transparent !important; }
+
         @media (max-width: 768px) {
             html, body, [class*="st-"] { font-size: 14px !important; }
+            .block-container {
+                padding-top: 1.1rem !important;
+                padding-bottom: 1.2rem !important;
+            }
             h1 { font-size: 1.5rem !important; }
-            h2 { font-size: 1.3rem !important; }
-            h3 { font-size: 1.1rem !important; }
+            h2 { font-size: 1.25rem !important; }
+            h3 { font-size: 1.05rem !important; }
             
             .stDataFrame, div[data-testid="stDataFrameResizable"] {
                 width: 100% !important;
@@ -38,24 +55,17 @@ st.markdown("""
             [data-testid="stForm"] { padding: 15px !important; }
         }
 
-        /* --- 2. Reset de Fundo, Margens e Fontes Globais --- */
-        .stApp {
-            background-color: #f8fafc !important; 
-            font-family: 'Inter', sans-serif !important;
+        /* --- 3. Hierarquia Tipográfica --- */
+        h1, h2, h3 {
+            font-family: 'Poppins', sans-serif !important;
+            font-weight: 600 !important;
         }
-        
-        .block-container {
-            padding-top: 3rem !important;
-            padding-bottom: 2rem !important;
-        }
-        header[data-testid="stHeader"] { background-color: transparent !important; }
-
-        /* --- 3. Centralizar Títulos e Ajustar Fonte --- */
         h1 {
             text-align: center !important;
-            font-family: 'Poppins', sans-serif !important;
             color: #0f766e !important;
-            font-weight: 600 !important;
+        }
+        h2, h3 {
+            color: #334155 !important;
         }
         
         /* --- 4. Barra Lateral (Sidebar) --- */
@@ -78,6 +88,26 @@ st.markdown("""
             border: 1px solid #f1f5f9 !important;
             box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.01) !important;
             padding: 30px !important;
+        }
+
+        .cartao-preform-card {
+            background-color: #ffffff;
+            border-radius: 14px;
+            border: 1px solid #e2e8f0;
+            padding: 14px 18px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+        }
+        .cartao-info-hint {
+            font-size: 12px;
+            color: #475569;
+            background-color: #f0fdfa;
+            border: 1px solid #ccfbf1;
+            border-radius: 8px;
+            padding: 8px 12px;
+            margin-top: 6px;
+            margin-bottom: 12px;
+            text-align: center;
         }
 
         /* --- 6. Ajuste das caixas seletoras e Inputs --- */
@@ -108,6 +138,29 @@ st.markdown("""
         .stButton button[kind="primary"]:hover {
             background-color: #115e59 !important;
             box-shadow: 0 4px 6px -1px rgba(15, 118, 110, 0.4) !important;
+        }
+
+        /* --- 7.1 Barra de Sessão / Utilitários --- */
+        .session-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background-color: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 999px;
+            padding: 5px 12px;
+            font-size: 12px;
+            color: #475569;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 500;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+        }
+        .session-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: #0f766e;
+            display: inline-block;
         }
 
         /* --- 8. CALENDÁRIO RESPONSIVO COM ROLAGEM HORIZONTAL --- */
@@ -156,6 +209,36 @@ st.markdown("""
             justify-content: space-between;
             box-shadow: 0 4px 6px -1px rgba(0,0,0,0.02);
             box-sizing: border-box;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+        .calendar-cell-has-mov {
+            cursor: help;
+        }
+        .calendar-cell-has-mov:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px -2px rgba(15, 23, 42, 0.08);
+        }
+        .calendar-cell-today {
+            box-shadow: 0 0 0 2px #0f766e, 0 6px 12px -2px rgba(15, 118, 110, 0.18) !important;
+        }
+        .calendar-cell-today-neg {
+            box-shadow: 0 0 0 2px #9f1239, 0 6px 12px -2px rgba(159, 18, 57, 0.18) !important;
+        }
+        .calendar-today-badge {
+            display: inline-block;
+            background-color: #0f766e;
+            color: #ffffff;
+            font-size: 9px;
+            font-weight: 700;
+            font-family: 'Poppins', sans-serif;
+            padding: 1px 5px;
+            border-radius: 4px;
+            margin-left: 4px;
+            vertical-align: middle;
+            letter-spacing: 0.4px;
+        }
+        .calendar-today-badge-neg {
+            background-color: #9f1239;
         }
         
         .calendar-cell-empty {
@@ -167,17 +250,20 @@ st.markdown("""
             display: flex;
             justify-content: space-between;
             align-items: flex-start;
+            gap: 4px;
         }
         
         .calendar-day-number {
             font-size: 14px;
             color: #475569;
             font-weight: 700;
+            white-space: nowrap;
         }
         
         .calendar-movement {
             font-size: 11px;
             font-weight: 600;
+            text-align: right;
         }
         
         .calendar-cell-bottom {
@@ -227,6 +313,8 @@ st.markdown("""
             justify-content: space-between;
             align-items: center;
             margin-bottom: 6px;
+            gap: 8px;
+            flex-wrap: wrap;
         }
         .fatura-cartao-nome {
             font-family: 'Poppins', sans-serif;
@@ -252,15 +340,16 @@ st.markdown("""
             padding: 2px 8px;
             font-size: 11px;
             font-weight: 600;
-            margin-left: 8px;
+            margin-left: 6px;
         }
 
-        /* --- 10. Totalizador do Relatório --- */
+        /* --- 10. Totalizador do Relatório e Calendário --- */
         .totais-bar {
             background-color: #ffffff;
             border-radius: 12px;
             border: 1px solid #e2e8f0;
             padding: 14px 20px;
+            margin-top: 8px;
             margin-bottom: 18px;
             box-shadow: 0 2px 8px rgba(0,0,0,0.04);
             display: flex;
@@ -268,7 +357,7 @@ st.markdown("""
             flex-wrap: wrap;
         }
         .totais-item {
-            flex: 1 1 120px;
+            flex: 1 1 130px;
             text-align: center;
             padding: 6px 12px;
             border-right: 1px solid #f1f5f9;
@@ -291,19 +380,33 @@ st.markdown("""
             font-weight: 700;
             font-family: 'Poppins', sans-serif;
         }
-        .totais-entradas { color: #2563eb; }
-        .totais-saidas   { color: #e11d48; }
+        .totais-sub {
+            display: block;
+            font-size: 11px;
+            color: #64748b;
+            margin-top: 2px;
+            font-family: 'Inter', sans-serif;
+            font-weight: 500;
+        }
+        .totais-entradas  { color: #2563eb; }
+        .totais-saidas    { color: #e11d48; }
+        .totais-faturas   { color: #b45309; }
         .totais-saldo-pos { color: #0f766e; }
         .totais-saldo-neg { color: #9f1239; }
 
         @media (max-width: 768px) {
             .totais-bar { padding: 10px 12px; gap: 0; }
-            .totais-item { padding: 4px 8px; }
+            .totais-item { padding: 4px 8px; flex: 1 1 45%; }
             .totais-valor { font-size: 14px; }
             .totais-label { font-size: 10px; }
         }
     </style>
 """, unsafe_allow_html=True)
+
+
+# --- FUNÇÕES DE DATA/HORA (FUSO DE BRASÍLIA) ---
+def agora_brasilia():
+    return datetime.now(timezone(timedelta(hours=-3))).replace(tzinfo=None)
 
 
 # --- TELA DE LOGIN / BLOQUEIO DE ACESSO ---
@@ -324,16 +427,25 @@ def password_entered():
     if senha_digitada == st.secrets["senhas"]["senha_pessoal"]:
         st.session_state["password_correct"] = True
         st.session_state["url_planilha"] = st.secrets["planilhas"]["url_pessoal"]
+        st.session_state["perfil_usuario"] = "Pessoal"
         st.query_params["auth"] = get_auth_token(senha_digitada)
     elif senha_digitada == st.secrets["senhas"]["senha_maqueli"]:
         st.session_state["password_correct"] = True
         st.session_state["url_planilha"] = st.secrets["planilhas"]["url_maqueli"]
+        st.session_state["perfil_usuario"] = "Maqueli"
         st.query_params["auth"] = get_auth_token(senha_digitada)
     else:
         st.session_state["password_correct"] = False
         
     if "password" in st.session_state:
         del st.session_state["password"]
+
+def logout():
+    for chave in ["password_correct", "url_planilha", "perfil_usuario", "cal_periodo"]:
+        if chave in st.session_state:
+            del st.session_state[chave]
+    st.query_params.clear()
+    st.cache_data.clear()
 
 def render_login_screen(error_message=None):
     st.markdown("<h2 style='text-align: center; color: #0f766e;'>🔒 Acesso Restrito</h2>", unsafe_allow_html=True)
@@ -377,10 +489,12 @@ def check_password():
         if token_url == get_auth_token(st.secrets["senhas"]["senha_pessoal"]):
             st.session_state["password_correct"] = True
             st.session_state["url_planilha"] = st.secrets["planilhas"]["url_pessoal"]
+            st.session_state["perfil_usuario"] = "Pessoal"
             return True
         elif token_url == get_auth_token(st.secrets["senhas"]["senha_maqueli"]):
             st.session_state["password_correct"] = True
             st.session_state["url_planilha"] = st.secrets["planilhas"]["url_maqueli"]
+            st.session_state["perfil_usuario"] = "Maqueli"
             return True
 
     st.markdown("<br><br><br>", unsafe_allow_html=True)
@@ -426,6 +540,24 @@ def parse_br_to_float(v):
 def is_ativo(status_val):
     """Retorna True se o registro está ativo (Status == 'A')."""
     return str(status_val).strip().upper() == "A"
+
+# --- BARRA SUPERIOR DE SESSÃO E CACHE ---
+perfil_ativo = st.session_state.get("perfil_usuario", "Usuário")
+col_perfil, col_spacer, col_refresh, col_logout = st.columns([3, 5, 1.3, 1])
+with col_perfil:
+    st.markdown(
+        f'<div class="session-pill"><span class="session-dot"></span>Perfil: <strong>{html.escape(perfil_ativo)}</strong></div>',
+        unsafe_allow_html=True
+    )
+with col_refresh:
+    if st.button("🔄 Atualizar", use_container_width=True, help="Recarrega os dados diretamente da planilha"):
+        st.cache_data.clear()
+        st.toast("Dados atualizados da planilha!", icon="🔄")
+        st.rerun()
+with col_logout:
+    if st.button("🚪 Sair", use_container_width=True, help="Encerra a sessão atual"):
+        logout()
+        st.rerun()
 
 # --- MENU DE NAVEGAÇÃO HORIZONTAL ---
 menu = option_menu(
@@ -478,18 +610,20 @@ menu = option_menu(
     },
 )
 
+NOMES_MESES_PT = [
+    "Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho",
+    "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"
+]
+
 # --- TELA 1: CALENDÁRIO ---
 # O calendário considera SOMENTE registros com Status == "A" para o saldo acumulado
 if menu == "Calendário":
     st.title("💸 Fluxo de Caixa")
     
-    mes_atual = datetime.now().month
-    ano_atual = datetime.now().year
-    
-    nomes_meses_pt = [
-        "Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho",
-        "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"
-    ]
+    hoje_dt = agora_brasilia()
+    hoje_date = hoje_dt.date()
+    mes_atual = hoje_dt.month
+    ano_atual = hoje_dt.year
     
     periodos = []
     for offset in range(-12, 25):  
@@ -501,34 +635,36 @@ if menu == "Calendário":
     
     periodos = list(dict.fromkeys(periodos))
     
-    try:
-        idx_default = periodos.index((mes_atual, ano_atual))
-    except ValueError:
-        idx_default = 0
+    if "cal_periodo" not in st.session_state or st.session_state["cal_periodo"] not in periodos:
+        st.session_state["cal_periodo"] = (mes_atual, ano_atual) if (mes_atual, ano_atual) in periodos else periodos[0]
     
-    st.markdown("""
-        <style>
-            .calendar-period-anchor { display: none; }
-            div[data-testid="stElementContainer"]:has(> div > div > .calendar-period-anchor) ~ div div[data-testid="stSelectbox"] {
-                max-width: 180px;
-                margin: 0 auto;
-            }
-        </style>
-        <div class="calendar-period-anchor"></div>
-    """, unsafe_allow_html=True)
-    
-    _, col_periodo, _ = st.columns([3, 2, 3])
+    idx_atual = periodos.index(st.session_state["cal_periodo"])
+
+    def _ir_mes_anterior():
+        idx = periodos.index(st.session_state["cal_periodo"])
+        if idx > 0:
+            st.session_state["cal_periodo"] = periodos[idx - 1]
+
+    def _ir_proximo_mes():
+        idx = periodos.index(st.session_state["cal_periodo"])
+        if idx < len(periodos) - 1:
+            st.session_state["cal_periodo"] = periodos[idx + 1]
+
+    _, col_prev, col_periodo, col_next, _ = st.columns([2.6, 0.7, 2.4, 0.7, 2.6])
+    with col_prev:
+        st.button("◀", key="cal_btn_prev", on_click=_ir_mes_anterior, disabled=(idx_atual <= 0), use_container_width=True, help="Mês anterior")
     with col_periodo:
         periodo_sel = st.selectbox(
             "Período",
             options=periodos,
-            index=idx_default,
-            format_func=lambda p: f"{nomes_meses_pt[p[0]-1]}/{p[1]}",
+            key="cal_periodo",
+            format_func=lambda p: f"{NOMES_MESES_PT[p[0]-1]}/{p[1]}",
             label_visibility="collapsed"
         )
-    mes_sel, ano_sel = periodo_sel
+    with col_next:
+        st.button("▶", key="cal_btn_next", on_click=_ir_proximo_mes, disabled=(idx_atual >= len(periodos) - 1), use_container_width=True, help="Próximo mês")
     
-    st.markdown("<br>", unsafe_allow_html=True)
+    mes_sel, ano_sel = periodo_sel
 
     df_fluxo = get_data("Fluxo_Caixa")
     df_config = get_data("Cadastros")
@@ -542,15 +678,64 @@ if menu == "Calendário":
         df_fluxo['Data_Efetivacao'] = pd.to_datetime(df_fluxo['Data_Efetivacao'])
         df_fluxo = df_fluxo.sort_values('Data_Efetivacao')
 
-        # --- NOVO: garantir coluna Status preenchida; calcular saldo apenas com ativos ---
         if "Status" not in df_fluxo.columns:
             df_fluxo["Status"] = "A"
         df_fluxo["Status"] = df_fluxo["Status"].fillna("A").replace("", "A")
 
         # Saldo acumulado considera somente registros ativos
         df_fluxo_ativo = df_fluxo[df_fluxo["Status"].str.strip().str.upper() == "A"].copy()
-        df_fluxo_ativo['Saldo_Acumulado'] = saldo_inicial + pd.to_numeric(df_fluxo_ativo['Valor'], errors='coerce').fillna(0).cumsum()
-        
+        df_fluxo_ativo['Valor_Num'] = pd.to_numeric(df_fluxo_ativo['Valor'], errors='coerce').fillna(0.0)
+        df_fluxo_ativo['Saldo_Acumulado'] = saldo_inicial + df_fluxo_ativo['Valor_Num'].cumsum()
+
+        # --- RESUMO MENSAL ACIMA DO CALENDÁRIO ---
+        ultimo_dia_mes = calendar.monthrange(ano_sel, mes_sel)[1]
+        inicio_mes = datetime(ano_sel, mes_sel, 1)
+        fim_mes = datetime(ano_sel, mes_sel, ultimo_dia_mes)
+
+        df_mes_ativo = df_fluxo_ativo[
+            (df_fluxo_ativo['Data_Efetivacao'] >= inicio_mes) &
+            (df_fluxo_ativo['Data_Efetivacao'] <= fim_mes)
+        ]
+        entradas_mes = df_mes_ativo.loc[df_mes_ativo['Valor_Num'] > 0, 'Valor_Num'].sum()
+        saidas_mes = df_mes_ativo.loc[df_mes_ativo['Valor_Num'] < 0, 'Valor_Num'].sum()
+
+        saldos_diarios = []
+        for dia_num in range(1, ultimo_dia_mes + 1):
+            d_ref = datetime(ano_sel, mes_sel, dia_num)
+            idx_s = df_fluxo_ativo[df_fluxo_ativo['Data_Efetivacao'] <= d_ref]['Saldo_Acumulado'].last_valid_index()
+            v_s = float(df_fluxo_ativo.loc[idx_s, 'Saldo_Acumulado']) if idx_s is not None else saldo_inicial
+            saldos_diarios.append((dia_num, v_s))
+
+        saldo_final_mes = saldos_diarios[-1][1] if saldos_diarios else saldo_inicial
+        dia_menor_saldo, menor_saldo_mes = min(saldos_diarios, key=lambda x: x[1]) if saldos_diarios else (1, saldo_inicial)
+
+        cls_saldo_fim = "totais-saldo-pos" if saldo_final_mes >= 0 else "totais-saldo-neg"
+        cls_menor_saldo = "totais-saldo-pos" if menor_saldo_mes >= 0 else "totais-saldo-neg"
+
+        resumo_mes_html = f"""
+        <div class="totais-bar">
+            <div class="totais-item">
+                <span class="totais-label">⬆️ Entradas ({NOMES_MESES_PT[mes_sel-1][:3]}/{ano_sel})</span>
+                <span class="totais-valor totais-entradas">R$ {formatar_br(entradas_mes)}</span>
+            </div>
+            <div class="totais-item">
+                <span class="totais-label">⬇️ Saídas ({NOMES_MESES_PT[mes_sel-1][:3]}/{ano_sel})</span>
+                <span class="totais-valor totais-saidas">R$ {formatar_br(abs(saidas_mes))}</span>
+            </div>
+            <div class="totais-item">
+                <span class="totais-label">💰 Saldo Final do Mês</span>
+                <span class="totais-valor {cls_saldo_fim}">R$ {formatar_br(saldo_final_mes)}</span>
+            </div>
+            <div class="totais-item">
+                <span class="totais-label">📉 Menor Saldo do Mês</span>
+                <span class="totais-valor {cls_menor_saldo}">R$ {formatar_br(menor_saldo_mes)}</span>
+                <span class="totais-sub">no dia {dia_menor_saldo:02d}/{mes_sel:02d}</span>
+            </div>
+        </div>
+        """
+        st.markdown(resumo_mes_html, unsafe_allow_html=True)
+
+        # --- GRADE DO CALENDÁRIO ---
         calendar.setfirstweekday(calendar.SUNDAY)
         cal = calendar.monthcalendar(ano_sel, mes_sel)
         dias_semana = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"]
@@ -566,14 +751,13 @@ if menu == "Calendário":
                     html_parts.append('<div class="calendar-cell calendar-cell-empty"></div>')
                 else:
                     data_dia = datetime(ano_sel, mes_sel, dia)
+                    eh_hoje = (data_dia.date() == hoje_date)
                     
-                    # Saldo: apenas ativos
                     saldo_dia_idx = df_fluxo_ativo[df_fluxo_ativo['Data_Efetivacao'] <= data_dia]['Saldo_Acumulado'].last_valid_index()
-                    valor_saldo = df_fluxo_ativo.loc[saldo_dia_idx, 'Saldo_Acumulado'] if saldo_dia_idx is not None else saldo_inicial
+                    valor_saldo = float(df_fluxo_ativo.loc[saldo_dia_idx, 'Saldo_Acumulado']) if saldo_dia_idx is not None else saldo_inicial
                     
-                    # Movimento do dia: apenas ativos
                     df_mov_dia = df_fluxo_ativo[df_fluxo_ativo['Data_Efetivacao'] == data_dia]
-                    movimento_dia = pd.to_numeric(df_mov_dia['Valor'], errors='coerce').fillna(0).sum() if not df_mov_dia.empty else 0.0
+                    movimento_dia = float(df_mov_dia['Valor_Num'].sum()) if not df_mov_dia.empty else 0.0
                     
                     cor_texto = "#9f1239" if valor_saldo < 0 else "#0f766e"
                     bg_cor = "#fff1f2" if valor_saldo < 0 else "#f0fdfa"
@@ -590,11 +774,35 @@ if menu == "Calendário":
                         sinal_mov = ""
                         
                     texto_movimento = f"{sinal_mov}R$ {formatar_br(movimento_dia)}" if movimento_dia != 0 else "-"
+
+                    # Tooltip com detalhamento dos lançamentos do dia
+                    tooltip_attr = ""
+                    extra_classes = []
+                    if not df_mov_dia.empty:
+                        extra_classes.append("calendar-cell-has-mov")
+                        linhas_tip = [f"Lançamentos em {dia:02d}/{mes_sel:02d}/{ano_sel}:"]
+                        for _, mov in df_mov_dia.iterrows():
+                            desc_m = str(mov.get("Descricao", "")).strip() or "Sem descrição"
+                            cat_m = str(mov.get("Categoria", "")).strip()
+                            val_m = float(mov["Valor_Num"])
+                            sinal_m = "+" if val_m > 0 else ""
+                            cat_str = f" [{cat_m}]" if cat_m else ""
+                            linhas_tip.append(f"• {desc_m}{cat_str}: {sinal_m}R$ {formatar_br(val_m)}")
+                        tooltip_escaped = "&#10;".join(html.escape(l, quote=True) for l in linhas_tip)
+                        tooltip_attr = f' title="{tooltip_escaped}"'
+
+                    badge_hoje_html = ""
+                    if eh_hoje:
+                        extra_classes.append("calendar-cell-today-neg" if valor_saldo < 0 else "calendar-cell-today")
+                        cls_badge = "calendar-today-badge calendar-today-badge-neg" if valor_saldo < 0 else "calendar-today-badge"
+                        badge_hoje_html = f'<span class="{cls_badge}">HOJE</span>'
+
+                    cell_class_str = " ".join(["calendar-cell"] + extra_classes)
                     
                     html_parts.append(
-                        f'<div class="calendar-cell" style="background-color:{bg_cor}; border:1px solid {borda};">'
+                        f'<div class="{cell_class_str}"{tooltip_attr} style="background-color:{bg_cor}; border:1px solid {borda};">'
                             f'<div class="calendar-cell-top">'
-                                f'<span class="calendar-day-number">{dia}</span>'
+                                f'<span class="calendar-day-number">{dia}{badge_hoje_html}</span>'
                                 f'<span class="calendar-movement" style="color:{cor_mov};">{texto_movimento}</span>'
                             f'</div>'
                             f'<div class="calendar-cell-bottom">'
@@ -609,7 +817,7 @@ if menu == "Calendário":
         
         st.markdown(
             "<p style='text-align:center; font-size:11px; color:#94a3b8; margin-top:8px;'>"
-            "💡 No celular, deslize horizontalmente para ver a semana completa"
+            "💡 Passe o mouse sobre dias com movimento para ver os detalhes • No celular, deslize horizontalmente para ver a semana completa"
             "</p>",
             unsafe_allow_html=True
         )
@@ -640,7 +848,7 @@ elif menu == "Lançamentos":
                 st.markdown("<h3 style='text-align:center; color:#334155; font-family:Poppins; margin-bottom:20px; font-size:20px;'>Novo Registro</h3>", unsafe_allow_html=True)
                 
                 c1, c2 = st.columns(2)
-                data = c1.date_input("Data", datetime.now(), format="DD/MM/YYYY")
+                data = c1.date_input("Data", agora_brasilia().date(), format="DD/MM/YYYY")
                 tipo = c1.selectbox("Tipo", ["Saída", "Entrada"])
                 
                 valor = c2.number_input("Valor (R$)", min_value=0.01, step=10.0, value=None, format="%.2f")
@@ -656,14 +864,14 @@ elif menu == "Lançamentos":
                     else:
                         valor_final = -valor if tipo == "Saída" else valor
                         novo = pd.DataFrame([{
-                            "ID": datetime.now().strftime("%Y%m%d%H%M%S"),
+                            "ID": agora_brasilia().strftime("%Y%m%d%H%M%S"),
                             "Data_Ocorrencia": data.strftime("%Y-%m-%d"),
                             "Data_Efetivacao": data.strftime("%Y-%m-%d"),
                             "Tipo": tipo,
                             "Categoria": cat,
                             "Descricao": desc,
                             "Valor": valor_final,
-                            "Status": "A",          # <-- nasce ativo
+                            "Status": "A",
                             "Origem": "Movimento Banco",
                             "Cartao": ""                
                         }])
@@ -679,14 +887,21 @@ elif menu == "Lançamentos":
 # --- TELA 3: RELATÓRIO (EXTRATO / EDIÇÃO) ---
 elif menu == "Relatório":
     st.title("📝 Relatório e Edição")
-    st.write("Filtre as informações, visualize os totais e edite ou exclua lançamentos.")
+    st.write("Filtre as informações, visualize os totais, analise por categoria e edite ou exclua lançamentos.")
 
     df_fluxo = get_data("Fluxo_Caixa")
+    df_cadastros_rel = get_data("Cadastros")
+    colunas_cad_rel = {c.lower(): c for c in df_cadastros_rel.columns}
+    categorias_cadastro = []
+    if "categoria" in colunas_cad_rel:
+        categorias_cadastro = [
+            str(c).strip() for c in df_cadastros_rel[colunas_cad_rel["categoria"]].dropna().unique().tolist()
+            if str(c).strip() != ""
+        ]
 
     if df_fluxo.empty or len(df_fluxo.columns) == 0:
         st.info("Nenhum lançamento encontrado no fluxo de caixa.")
     else:
-        # --- NOVO: garantir coluna Status preenchida com "A" onde estiver vazia ---
         if "Status" not in df_fluxo.columns:
             df_fluxo["Status"] = "A"
         df_fluxo["Status"] = df_fluxo["Status"].fillna("A").replace("", "A")
@@ -700,7 +915,9 @@ elif menu == "Relatório":
 
         df_fluxo["Competencia"] = pd.to_datetime(df_fluxo["Data_Efetivacao"]).dt.strftime('%m/%Y')
 
-        competencia_atual = datetime.now().strftime('%m/%Y')
+        hoje_br = agora_brasilia()
+        hoje_date = hoje_br.date()
+        competencia_atual = hoje_br.strftime('%m/%Y')
 
         opcoes_comp = df_fluxo["Competencia"].dropna().unique().tolist()
         opcoes_comp = [c for c in opcoes_comp if str(c).strip() != ""]
@@ -721,6 +938,7 @@ elif menu == "Relatório":
 
         opcoes_cat = df_fluxo["Categoria"].dropna().unique().tolist() if "Categoria" in df_fluxo.columns else []
         opcoes_cat = [c for c in opcoes_cat if str(c).strip() != ""]
+        opcoes_cat_editor = sorted(list(dict.fromkeys(categorias_cadastro + [str(c).strip() for c in opcoes_cat])))
 
         opcoes_origem = df_fluxo["Origem"].dropna().unique().tolist() if "Origem" in df_fluxo.columns else []
         opcoes_origem = [c for c in opcoes_origem if str(c).strip() != ""]
@@ -728,29 +946,78 @@ elif menu == "Relatório":
         opcoes_cartao = df_fluxo["Cartao"].dropna().unique().tolist() if "Cartao" in df_fluxo.columns else []
         opcoes_cartao = [c for c in opcoes_cartao if str(c).strip() != ""]
 
-        with st.expander("🔍 Filtros", expanded=False):
-            filtro_comp = st.multiselect(
+        # Montar rótulo dinâmico do expander baseado no estado atual dos filtros
+        resumo_tags = []
+        _st_comp = st.session_state.get("rel_filtro_comp", default_comp)
+        if _st_comp:
+            resumo_tags.append(", ".join(_st_comp[:2]) + (f" (+{len(_st_comp)-2})" if len(_st_comp) > 2 else ""))
+        _st_cat = st.session_state.get("rel_filtro_cat", [])
+        if _st_cat:
+            resumo_tags.append(f"{len(_st_cat)} cat.")
+        _st_origem = st.session_state.get("rel_filtro_origem", [])
+        if _st_origem:
+            resumo_tags.append(", ".join(_st_origem[:2]))
+        _st_cartao = st.session_state.get("rel_filtro_cartao", [])
+        if _st_cartao:
+            resumo_tags.append(", ".join(_st_cartao[:2]))
+        _st_ativo = st.session_state.get("rel_filtro_ativo", [])
+        if len(_st_ativo) == 1:
+            resumo_tags.append(_st_ativo[0])
+        _st_busca = st.session_state.get("rel_filtro_busca", "").strip()
+        if _st_busca:
+            resumo_tags.append(f'"{_st_busca}"')
+        if st.session_state.get("rel_agrupar_faturas", False):
+            resumo_tags.append("Faturas agrupadas")
+
+        label_expander = "🔍 Filtros" + (f" • {' · '.join(resumo_tags)}" if resumo_tags else "")
+
+        with st.expander(label_expander, expanded=False):
+            f_col1, f_col2 = st.columns(2)
+            filtro_comp = f_col1.multiselect(
                 "Competência",
                 opcoes_comp,
                 default=default_comp,
-                placeholder="Selecione..."
+                placeholder="Selecione...",
+                key="rel_filtro_comp"
             )
-            filtro_cat = st.multiselect("Categoria", opcoes_cat, placeholder="Selecione...")
-            filtro_origem = st.multiselect("Origem", opcoes_origem, placeholder="Selecione...")
-            filtro_cartao = st.multiselect("Cartão", opcoes_cartao, placeholder="Selecione...")
-
-            # --- NOVO: filtro de status ativo/inativo ---
-            filtro_ativo = st.multiselect(
+            filtro_cat = f_col2.multiselect(
+                "Categoria",
+                opcoes_cat,
+                placeholder="Selecione...",
+                key="rel_filtro_cat"
+            )
+            f_col3, f_col4 = st.columns(2)
+            filtro_origem = f_col3.multiselect(
+                "Origem",
+                opcoes_origem,
+                placeholder="Selecione...",
+                key="rel_filtro_origem"
+            )
+            filtro_cartao = f_col4.multiselect(
+                "Cartão",
+                opcoes_cartao,
+                placeholder="Selecione...",
+                key="rel_filtro_cartao"
+            )
+            f_col5, f_col6 = st.columns(2)
+            filtro_ativo = f_col5.multiselect(
                 "Status Ativo",
                 options=["✅ Ativo", "⛔ Inativo"],
-                default=[],          # vazio = mostra todos
-                placeholder="Todos (ativos e inativos)..."
+                default=[],
+                placeholder="Todos (ativos e inativos)...",
+                key="rel_filtro_ativo"
+            )
+            filtro_busca = f_col6.text_input(
+                "Buscar na descrição",
+                placeholder="Ex: aluguel, mercado, uber...",
+                key="rel_filtro_busca"
             )
 
             st.markdown("<hr style='margin: 12px 0; border-color: #f1f5f9;'>", unsafe_allow_html=True)
             agrupar_faturas = st.checkbox(
                 "💳 Agrupar faturas de cartão por vencimento",
                 value=False,
+                key="rel_agrupar_faturas",
                 help=(
                     "Quando marcado, os lançamentos de Cartão de Crédito são removidos da tabela principal "
                     "e exibidos em uma tabela separada abaixo, agrupados por cartão e data de vencimento "
@@ -768,8 +1035,12 @@ elif menu == "Relatório":
             df_filtrado = df_filtrado[df_filtrado["Origem"].isin(filtro_origem)]
         if filtro_cartao:
             df_filtrado = df_filtrado[df_filtrado["Cartao"].isin(filtro_cartao)]
+        if filtro_busca and filtro_busca.strip():
+            termo = filtro_busca.strip()
+            df_filtrado = df_filtrado[
+                df_filtrado["Descricao"].fillna("").astype(str).str.contains(termo, case=False, regex=False)
+            ]
 
-        # --- NOVO: aplicar filtro ativo/inativo ---
         if filtro_ativo:
             mostrar_ativos   = "✅ Ativo"   in filtro_ativo
             mostrar_inativos = "⛔ Inativo" in filtro_ativo
@@ -779,9 +1050,11 @@ elif menu == "Relatório":
                 df_filtrado = df_filtrado[mask_ativo]
             elif mostrar_inativos and not mostrar_ativos:
                 df_filtrado = df_filtrado[mask_inativo]
-            # se ambos marcados: mostra tudo (sem filtro adicional)
 
-        # --- Separar linhas de cartão se a flag estiver ativa ---
+        # Cópia completa filtrada (antes da separação de cartões) para resumo por categoria e exportação
+        df_filtrado_completo = df_filtrado.copy()
+
+        # Separar linhas de cartão se a flag estiver ativa
         if agrupar_faturas and "Origem" in df_filtrado.columns:
             mask_cartao = df_filtrado["Origem"] == "Cartão de Crédito"
             df_cartao_linhas = df_filtrado[mask_cartao].copy()
@@ -794,18 +1067,53 @@ elif menu == "Relatório":
             df_filtrado = df_filtrado.sort_values(by="Data_Efetivacao", ascending=True).reset_index(drop=True)
             df_filtrado.index = range(1, len(df_filtrado) + 1)
 
-        # --- TOTALIZADOR: apenas registros ATIVOS entram nos totais ---
+        # --- TOTALIZADOR NO TOPO (consistente com faturas agrupadas + contagem transparente de inativos) ---
         if not df_filtrado.empty and "Valor" in df_filtrado.columns:
-            mask_ativos_total = df_filtrado["Status"].str.strip().str.upper() == "A"
-            valores_num = pd.to_numeric(df_filtrado.loc[mask_ativos_total, "Valor"], errors="coerce").fillna(0)
-            total_entradas = valores_num[valores_num > 0].sum()
-            total_saidas   = valores_num[valores_num < 0].sum()
+            mask_ativos_tab = df_filtrado["Status"].str.strip().str.upper() == "A"
+            valores_num_tab = pd.to_numeric(df_filtrado.loc[mask_ativos_tab, "Valor"], errors="coerce").fillna(0.0)
+            total_entradas = float(valores_num_tab[valores_num_tab > 0].sum())
+            total_saidas   = float(valores_num_tab[valores_num_tab < 0].sum())
+            qtd_ativos_tab = int(mask_ativos_tab.sum())
+            qtd_inativos_tab = int((~mask_ativos_tab).sum())
         else:
             total_entradas = 0.0
             total_saidas   = 0.0
-        saldo_periodo = total_entradas + total_saidas
+            qtd_ativos_tab = 0
+            qtd_inativos_tab = 0
+
+        if agrupar_faturas and not df_cartao_linhas.empty and "Valor" in df_cartao_linhas.columns:
+            mask_ativos_card = df_cartao_linhas["Status"].str.strip().str.upper() == "A"
+            valores_num_card = pd.to_numeric(df_cartao_linhas.loc[mask_ativos_card, "Valor"], errors="coerce").fillna(0.0)
+            total_faturas_ativas = float(valores_num_card.sum())
+            qtd_ativos_card = int(mask_ativos_card.sum())
+            qtd_inativos_card = int((~mask_ativos_card).sum())
+        else:
+            total_faturas_ativas = 0.0
+            qtd_ativos_card = 0
+            qtd_inativos_card = 0
+
+        saldo_periodo = total_entradas + total_saidas + (total_faturas_ativas if agrupar_faturas else 0.0)
         cor_saldo_class = "totais-saldo-pos" if saldo_periodo >= 0 else "totais-saldo-neg"
         sinal_saldo = "+" if saldo_periodo > 0 else ""
+
+        total_ativos_geral = qtd_ativos_tab + qtd_ativos_card
+        total_inativos_geral = qtd_inativos_tab + qtd_inativos_card
+        sub_inativos_html = (
+            f'<span class="totais-sub">({total_inativos_geral} inativo{"s" if total_inativos_geral != 1 else ""})</span>'
+            if total_inativos_geral > 0 else ""
+        )
+
+        label_saidas = "⬇️ Saídas (sem cartão)" if agrupar_faturas else "⬇️ Saídas"
+        bloco_faturas_html = ""
+        if agrupar_faturas:
+            sinal_fat = "+" if total_faturas_ativas > 0 else ""
+            bloco_faturas_html = f"""
+            <div class="totais-item">
+                <span class="totais-label">💳 Faturas Cartão</span>
+                <span class="totais-valor totais-faturas">{sinal_fat}R$ {formatar_br(abs(total_faturas_ativas))}</span>
+                <span class="totais-sub">{qtd_ativos_card} item{"s" if qtd_ativos_card != 1 else ""} ativo{"s" if qtd_ativos_card != 1 else ""}</span>
+            </div>
+            """
 
         totais_html = f"""
         <div class="totais-bar">
@@ -814,41 +1122,107 @@ elif menu == "Relatório":
                 <span class="totais-valor totais-entradas">R$ {formatar_br(total_entradas)}</span>
             </div>
             <div class="totais-item">
-                <span class="totais-label">⬇️ Saídas</span>
+                <span class="totais-label">{label_saidas}</span>
                 <span class="totais-valor totais-saidas">R$ {formatar_br(abs(total_saidas))}</span>
             </div>
+            {bloco_faturas_html}
             <div class="totais-item">
                 <span class="totais-label">💰 Saldo do Período</span>
                 <span class="totais-valor {cor_saldo_class}">{sinal_saldo}R$ {formatar_br(saldo_periodo)}</span>
             </div>
             <div class="totais-item">
-                <span class="totais-label">📄 Registros (ativos)</span>
-                <span class="totais-valor" style="color:#475569;">{int(mask_ativos_total.sum()) if not df_filtrado.empty else 0}</span>
+                <span class="totais-label">📄 Registros</span>
+                <span class="totais-valor" style="color:#475569;">{total_ativos_geral} ativo{"s" if total_ativos_geral != 1 else ""}</span>
+                {sub_inativos_html}
             </div>
         </div>
         """
+        st.markdown(totais_html, unsafe_allow_html=True)
 
-        st.subheader("📋 Resultados")
+        # --- RESUMO POR CATEGORIA E GRÁFICO ---
+        if not df_filtrado_completo.empty and "Categoria" in df_filtrado_completo.columns:
+            df_cat_base = df_filtrado_completo[
+                df_filtrado_completo["Status"].str.strip().str.upper() == "A"
+            ].copy()
+            df_cat_base["Valor_Num"] = pd.to_numeric(df_cat_base["Valor"], errors="coerce").fillna(0.0)
+
+            with st.expander("📊 Resumo por Categoria (registros ativos)", expanded=False):
+                if df_cat_base.empty:
+                    st.info("Não há registros ativos nos filtros aplicados para agrupar por categoria.")
+                else:
+                    tipo_analise = st.radio(
+                        "Tipo de movimento",
+                        options=["Saídas", "Entradas"],
+                        horizontal=True,
+                        label_visibility="collapsed",
+                        key="rel_tipo_analise_cat"
+                    )
+                    if tipo_analise == "Saídas":
+                        df_cat_sel = df_cat_base[df_cat_base["Valor_Num"] < 0].copy()
+                        df_cat_sel["Valor_Abs"] = df_cat_sel["Valor_Num"].abs()
+                    else:
+                        df_cat_sel = df_cat_base[df_cat_base["Valor_Num"] > 0].copy()
+                        df_cat_sel["Valor_Abs"] = df_cat_sel["Valor_Num"]
+
+                    if df_cat_sel.empty:
+                        st.info(f"Nenhum registro ativo de {tipo_analise.lower()} encontrado neste filtro.")
+                    else:
+                        df_cat_sel["Categoria"] = df_cat_sel["Categoria"].fillna("Sem Categoria").replace("", "Sem Categoria")
+                        df_resumo_cat = (
+                            df_cat_sel.groupby("Categoria", as_index=False)
+                            .agg(Qtd=("Valor_Abs", "size"), Total=("Valor_Abs", "sum"))
+                            .sort_values("Total", ascending=False)
+                            .reset_index(drop=True)
+                        )
+                        soma_total_cat = df_resumo_cat["Total"].sum()
+                        df_resumo_cat["% do Total"] = (df_resumo_cat["Total"] / soma_total_cat * 100).round(1) if soma_total_cat > 0 else 0.0
+
+                        c_tab_cat, c_graf_cat = st.columns([5, 5])
+                        with c_tab_cat:
+                            df_resumo_exib = df_resumo_cat.copy()
+                            df_resumo_exib["Total (R$)"] = df_resumo_exib["Total"].apply(formatar_br)
+                            df_resumo_exib["% do Total"] = df_resumo_exib["% do Total"].apply(lambda x: f"{x:.1f}%".replace(".", ","))
+                            st.dataframe(
+                                df_resumo_exib[["Categoria", "Qtd", "Total (R$)", "% do Total"]],
+                                use_container_width=True,
+                                hide_index=True
+                            )
+                        with c_graf_cat:
+                            chart_data = df_resumo_cat.set_index("Categoria")[["Total"]]
+                            try:
+                                st.bar_chart(chart_data, horizontal=True, color="#0f766e" if tipo_analise == "Entradas" else "#e11d48")
+                            except TypeError:
+                                st.bar_chart(chart_data)
+
+        # --- CABEÇALHO RESULTADOS + EXPORTAÇÃO CSV ---
+        col_res_titulo, col_res_export = st.columns([7, 2.5])
+        with col_res_titulo:
+            st.subheader("📋 Resultados")
+        with col_res_export:
+            if not df_filtrado_completo.empty:
+                df_export = df_filtrado_completo.drop(columns=["Excluir", "Competencia"], errors="ignore").copy()
+                df_export = df_export.sort_values(by="Data_Efetivacao", ascending=True)
+                csv_bytes = df_export.to_csv(index=False, sep=";").encode("utf-8-sig")
+                st.download_button(
+                    label="⬇️ Exportar CSV",
+                    data=csv_bytes,
+                    file_name=f"extrato_financeiro_{hoje_br.strftime('%Y%m%d')}.csv",
+                    mime="text/csv",
+                    use_container_width=True
+                )
 
         if df_filtrado.empty:
             st.info("Nenhum lançamento encontrado para os filtros aplicados.")
         else:
-            # --- coluna Ativo como checkbox derivada do Status ---
             df_filtrado["Ativo"] = df_filtrado["Status"].str.strip().str.upper() == "A"
-
             df_filtrado["Valor"] = df_filtrado["Valor"].apply(formatar_br)
 
-            # --- AJUSTE DE ORDEM: Ativo logo após Valor, Excluir logo após Ativo ---
-            # Colunas ocultas que ficam no final (para o data_editor poder acessá-las via col_config)
             colunas_ocultas = ["ID", "Status"]
-            # Colunas de ação que queremos posicionar explicitamente
             colunas_acao = ["Ativo", "Excluir"]
-            # Demais colunas mantendo a ordem original, sem as especiais e sem as ocultas
             colunas_base = [
                 c for c in df_filtrado.columns.tolist()
                 if c not in colunas_acao and c not in colunas_ocultas
             ]
-            # Inserir Ativo e Excluir logo após Valor
             if "Valor" in colunas_base:
                 idx_valor = colunas_base.index("Valor")
                 colunas_ordenadas = (
@@ -864,7 +1238,7 @@ elif menu == "Relatório":
 
             col_config = {
                 "ID": None,
-                "Status": None,                          # ocultamos a coluna Status bruta
+                "Status": None,
                 "Ativo": st.column_config.CheckboxColumn(
                     "Ativo",
                     help="Desmarque para inativar o registro (ele não entrará nos totais nem no saldo).",
@@ -874,23 +1248,24 @@ elif menu == "Relatório":
                 "Excluir": st.column_config.CheckboxColumn("Excluir", default=False, width="small"),
                 "Data_Ocorrencia": st.column_config.DateColumn("Data Ocorrência", format="DD/MM/YYYY"),
                 "Data_Efetivacao": st.column_config.DateColumn("Data Efetivação", format="DD/MM/YYYY"),
+                "Tipo": st.column_config.SelectboxColumn("Tipo", options=["Saída", "Entrada"], required=True),
+                "Categoria": st.column_config.SelectboxColumn("Categoria", options=opcoes_cat_editor, required=True),
                 "Valor": st.column_config.TextColumn("Valor (R$)")
             }
 
             _filtro_key = hashlib.md5(
-                f"{filtro_comp}|{filtro_cat}|{filtro_origem}|{filtro_cartao}|{filtro_ativo}|{agrupar_faturas}".encode()
+                f"{filtro_comp}|{filtro_cat}|{filtro_origem}|{filtro_cartao}|{filtro_ativo}|{filtro_busca}|{agrupar_faturas}".encode()
             ).hexdigest()[:12]
 
             df_editado = st.data_editor(
                 df_filtrado,
                 column_config=col_config,
-                use_container_width=False,
+                use_container_width=True,
                 num_rows="fixed",
                 key=f"editor_fluxo_{_filtro_key}"
             )
 
             if st.button("Salvar Alterações", type="primary"):
-                # Converter checkbox Ativo → coluna Status
                 df_editado["Status"] = df_editado["Ativo"].apply(lambda v: "A" if v else "I")
                 df_editado = df_editado.drop(columns=["Ativo"])
 
@@ -919,40 +1294,35 @@ elif menu == "Relatório":
                 st.success("Extrato atualizado com sucesso!")
                 st.rerun()
 
-        # Totalizador abaixo da tabela
-        st.markdown(totais_html, unsafe_allow_html=True)
-
         # --- TABELA DE FATURAS AGRUPADAS ---
         if agrupar_faturas and not df_cartao_linhas.empty:
             st.markdown("<br>", unsafe_allow_html=True)
             st.subheader("💳 Faturas de Cartão (Agrupadas)")
             st.caption("Lançamentos de cartão de crédito agrupados por cartão e vencimento. Somente leitura — para editar, desmarque a opção de agrupamento.")
 
-            df_cartao_linhas["Valor_Num"] = pd.to_numeric(df_cartao_linhas["Valor"], errors="coerce").fillna(0)
+            df_cartao_linhas["Valor_Num"] = pd.to_numeric(df_cartao_linhas["Valor"], errors="coerce").fillna(0.0)
             df_cartao_linhas["Competencia_Fatura"] = pd.to_datetime(df_cartao_linhas["Data_Efetivacao"]).dt.strftime('%m/%Y')
+            df_cartao_linhas["_is_ativo"] = df_cartao_linhas["Status"].str.strip().str.upper() == "A"
+            df_cartao_linhas["_valor_ativo"] = df_cartao_linhas["Valor_Num"].where(df_cartao_linhas["_is_ativo"], 0.0)
+            df_cartao_linhas["_is_inativo"] = (~df_cartao_linhas["_is_ativo"]).astype(int)
 
-            # --- NOVO: totais de faturas consideram apenas ativos ---
             df_faturas = (
                 df_cartao_linhas
                 .groupby(["Cartao", "Data_Efetivacao", "Competencia_Fatura"], as_index=False)
-                .apply(lambda g: pd.Series({
-                    "Qtd_Parcelas": len(g),
-                    "Total_Fatura": g.loc[g["Status"].str.strip().str.upper() == "A", "Valor_Num"].sum(),
-                    "Qtd_Inativos": int((g["Status"].str.strip().str.upper() != "A").sum()),
-                }))
+                .agg(
+                    Qtd_Parcelas=("Valor_Num", "size"),
+                    Total_Fatura=("_valor_ativo", "sum"),
+                    Qtd_Inativos=("_is_inativo", "sum"),
+                )
+                .sort_values(["Cartao", "Data_Efetivacao"])
                 .reset_index(drop=True)
             )
-            df_faturas = df_faturas.sort_values(["Cartao", "Data_Efetivacao"]).reset_index(drop=True)
-
-            nomes_meses_pt = [
-                "Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho",
-                "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"
-            ]
 
             html_faturas = []
             for _, row in df_faturas.iterrows():
-                cartao_nome = str(row["Cartao"]) if pd.notna(row["Cartao"]) else "—"
+                cartao_nome = html.escape(str(row["Cartao"])) if pd.notna(row["Cartao"]) else "—"
                 data_venc = pd.to_datetime(row["Data_Efetivacao"])
+                data_venc_date = data_venc.date()
                 data_venc_str = data_venc.strftime("%d/%m/%Y")
                 competencia = str(row["Competencia_Fatura"])
                 qtd = int(row["Qtd_Parcelas"])
@@ -961,18 +1331,18 @@ elif menu == "Relatório":
                 total_str = f"R$ {formatar_br(abs(total))}"
                 cor_total = "#9f1239" if total < 0 else "#0f766e"
 
-                mask_prev = (
-                    (df_cartao_linhas["Cartao"] == row["Cartao"]) &
-                    (df_cartao_linhas["Data_Efetivacao"] == row["Data_Efetivacao"])
-                )
-                tem_previsao = False
-                if "Status" in df_cartao_linhas.columns:
-                    tem_previsao = df_cartao_linhas.loc[mask_prev, "Status"].apply(
-                        lambda s: "Previsão" in str(s)
-                    ).any()
+                # Badge fiel à data de vencimento
+                if data_venc_date > hoje_date:
+                    badge_html = '<span class="fatura-badge" style="background-color:#fef3c7;color:#92400e;">A vencer</span>'
+                elif data_venc_date == hoje_date:
+                    badge_html = '<span class="fatura-badge" style="background-color:#dbeafe;color:#1d4ed8;">Vence hoje</span>'
+                else:
+                    badge_html = '<span class="fatura-badge" style="background-color:#dcfce7;color:#166534;">Efetivada</span>'
 
-                badge_html = '<span class="fatura-badge">Previsão</span>' if tem_previsao else '<span class="fatura-badge" style="background-color:#dcfce7;color:#166534;">Efetivado</span>'
-                badge_inativo = f'<span class="fatura-badge" style="background-color:#fee2e2;color:#991b1b;">⛔ {qtd_inativos} inativo{"s" if qtd_inativos != 1 else ""}</span>' if qtd_inativos > 0 else ''
+                badge_inativo = (
+                    f'<span class="fatura-badge" style="background-color:#fee2e2;color:#991b1b;">⛔ {qtd_inativos} inativo{"s" if qtd_inativos != 1 else ""}</span>'
+                    if qtd_inativos > 0 else ''
+                )
 
                 html_faturas.append(f"""
                 <div class="fatura-card">
@@ -1002,7 +1372,6 @@ elif menu == "Relatório":
                 df_cartao_detalhe["Valor_Num"] = df_cartao_detalhe["Valor_Num"].apply(
                     lambda v: formatar_br(abs(v))
                 )
-                # --- NOVO: coluna Ativo no detalhe ---
                 df_cartao_detalhe["Ativo"] = df_cartao_detalhe["Status"].str.strip().str.upper() == "A"
 
                 colunas_detalhe = []
@@ -1062,13 +1431,47 @@ elif menu == "Cartões":
         _, col_form, _ = st.columns([2, 6, 2])
         
         with col_form:
+            # Campos reativos fora do st.form para recalcular 1ª parcela em tempo real
+            colA, colB = st.columns(2)
+            data_compra = colA.date_input("Data da Compra", agora_brasilia().date(), format="DD/MM/YYYY", key="cartao_data_compra")
+            cartao_sel = colB.selectbox("Cartão", cartoes, key="cartao_selecionado")
+
+            cartao_info = df_cadastros[df_cadastros[colunas_reais["cartao"]] == cartao_sel]
+            col_melhor_dia = colunas_reais.get("melhor_dia_compra", "melhor_dia_compra")
+            col_vencimento = colunas_reais.get("vencimento_cartao", "vencimento_cartao")
+            
+            try:
+                melhor_dia = int(float(cartao_info[col_melhor_dia].iloc[0]))
+            except Exception:
+                melhor_dia = 15 
+            try:
+                dia_vencimento_sug = int(float(cartao_info[col_vencimento].iloc[0]))
+            except Exception:
+                dia_vencimento_sug = 10 
+            
+            d = data_compra.day
+            m = data_compra.month
+            y = data_compra.year
+            
+            offset = 1 if (melhor_dia < dia_vencimento_sug and d >= melhor_dia) else (2 if d >= melhor_dia else 1)
+            sug_m, sug_y = m + offset, y
+            while sug_m > 12:
+                sug_m -= 12
+                sug_y += 1
+
+            st.markdown(
+                f"""
+                <div class="cartao-info-hint">
+                    📅 Melhor dia: <strong>dia {melhor_dia}</strong> &nbsp;•&nbsp;
+                    Vencimento: <strong>dia {dia_vencimento_sug}</strong> &nbsp;•&nbsp;
+                    1ª parcela sugerida: <strong>{NOMES_MESES_PT[sug_m-1]}/{sug_y}</strong>
+                </div>
+                """,
+                unsafe_allow_html=True
+            )
+
             with st.form("form_cartao", clear_on_submit=True):
                 st.markdown("<h3 style='text-align:center; color:#334155; font-family:Poppins; margin-bottom:20px; font-size:20px;'>Nova Compra no Crédito</h3>", unsafe_allow_html=True)
-                
-                colA, colB = st.columns(2)
-                data_compra = colA.date_input("Data da Compra", datetime.now(), format="DD/MM/YYYY")
-                
-                cartao_sel = colB.selectbox("Cartão", cartoes)
                 
                 c1, c2 = st.columns(2)
                 cat_sel = c1.selectbox("Categoria", categorias, index=None, placeholder="🔍 Digite para buscar...")
@@ -1078,27 +1481,10 @@ elif menu == "Cartões":
                 valor_total = c3.number_input("Valor Total (R$)", min_value=0.01, step=50.0, value=None, format="%.2f")
                 parcelas = c4.number_input("Qtd. Parcelas", min_value=1, max_value=72, value=1, step=1)
                 
-                cartao_info = df_cadastros[df_cadastros[colunas_reais["cartao"]] == cartao_sel]
-                col_melhor_dia = colunas_reais.get("melhor_dia_compra", "melhor_dia_compra")
-                col_vencimento = colunas_reais.get("vencimento_cartao", "vencimento_cartao")
-                
-                try: melhor_dia = int(cartao_info[col_melhor_dia].iloc[0])
-                except: melhor_dia = 15 
-                try: dia_vencimento_sug = int(cartao_info[col_vencimento].iloc[0])
-                except: dia_vencimento_sug = 10 
-                
-                d = data_compra.day
-                m = data_compra.month
-                y = data_compra.year
-                
-                offset = 1 if (melhor_dia < dia_vencimento_sug and d >= melhor_dia) else (2 if d >= melhor_dia else 1)
-                sug_m, sug_y = m + offset, y
-                if sug_m > 12: sug_m -= 12; sug_y += 1
-                elif sug_m > 24: sug_m -= 24; sug_y += 2
-
+                sug_key = f"{cartao_sel}_{data_compra.isoformat()}"
                 c5, c6 = st.columns(2)
-                mes_comp = c5.selectbox("Mês da 1ª Parcela", list(range(1, 13)), index=sug_m-1)
-                ano_comp = c6.number_input("Ano da 1ª Parcela", min_value=2020, max_value=2030, value=sug_y)
+                mes_comp = c5.selectbox("Mês da 1ª Parcela", list(range(1, 13)), index=sug_m-1, key=f"cartao_mes_{sug_key}")
+                ano_comp = c6.number_input("Ano da 1ª Parcela", min_value=2020, max_value=2030, value=sug_y, key=f"cartao_ano_{sug_key}")
                 
                 st.markdown("<br>", unsafe_allow_html=True)
                 submit = st.form_submit_button("Lançar Fatura", type="primary", use_container_width=True)
@@ -1111,6 +1497,7 @@ elif menu == "Cartões":
                         diferenca_centavos = round(valor_total - (valor_parcela_base * parcelas), 2)
                         
                         novos_lancamentos = []
+                        base_id = agora_brasilia().strftime("%Y%m%d%H%M%S")
                         for i in range(parcelas):
                             valor_desta_parcela = valor_parcela_base + diferenca_centavos if i == 0 else valor_parcela_base
                             mes_fatura = mes_comp + i
@@ -1124,14 +1511,14 @@ elif menu == "Cartões":
                             desc_final = f"{desc} {texto_parc} - {cartao_sel}".strip()
                             
                             novos_lancamentos.append({
-                                "ID": datetime.now().strftime("%Y%m%d%H%M%S") + f"_{i}",
+                                "ID": base_id + f"_{i}",
                                 "Data_Ocorrencia": data_compra.strftime("%Y-%m-%d"),
                                 "Data_Efetivacao": data_vencimento.strftime("%Y-%m-%d"),
                                 "Tipo": "Saída",
                                 "Categoria": cat_sel,
                                 "Descricao": desc_final,
                                 "Valor": -valor_desta_parcela,
-                                "Status": "A",          # <-- nasce ativo
+                                "Status": "A",
                                 "Origem": "Cartão de Crédito",
                                 "Cartao": cartao_sel         
                             })
@@ -1184,7 +1571,7 @@ elif menu == "Recorrentes":
                     if not desc_rec or valor_rec is None or cat_rec is None:
                         st.error("Preencha a Descrição, Valor Base e Categoria.")
                     else:
-                        novo_rec = pd.DataFrame([{"ID": datetime.now().strftime("%Y%m%d%H%M%S"), "Descricao": desc_rec, "Categoria": cat_rec, "Tipo": tipo_rec, "Valor_Base": valor_rec, "Dia_Vencimento": dia_venc}])
+                        novo_rec = pd.DataFrame([{"ID": agora_brasilia().strftime("%Y%m%d%H%M%S"), "Descricao": desc_rec, "Categoria": cat_rec, "Tipo": tipo_rec, "Valor_Base": valor_rec, "Dia_Vencimento": dia_venc}])
                         df_recorrentes = pd.concat([df_recorrentes, novo_rec], ignore_index=True)
                         save_data("Recorrentes", df_recorrentes)
                         st.success("Item salvo no catálogo!")
@@ -1196,7 +1583,7 @@ elif menu == "Recorrentes":
         if not df_recorrentes.empty:
             df_edit_rec = df_recorrentes.copy()
             df_edit_rec["Excluir"] = False
-            df_edit_rec["Dia_Vencimento"] = pd.to_numeric(df_edit_rec["Dia_Vencimento"], errors="coerce").astype(int)
+            df_edit_rec["Dia_Vencimento"] = pd.to_numeric(df_edit_rec["Dia_Vencimento"], errors="coerce").fillna(1).astype(int)
             
             df_edit_rec["Valor_Base"] = df_edit_rec["Valor_Base"].apply(formatar_br)
             
@@ -1209,7 +1596,7 @@ elif menu == "Recorrentes":
                 "Categoria": st.column_config.SelectboxColumn("Categoria", options=categorias)
             }
             
-            df_editado_rec = st.data_editor(df_edit_rec, column_config=col_config_rec, use_container_width=False, num_rows="fixed", key="editor_recorrentes")
+            df_editado_rec = st.data_editor(df_edit_rec, column_config=col_config_rec, use_container_width=True, num_rows="fixed", key="editor_recorrentes")
             
             if st.button("Salvar Alterações e Atualizar Fluxo", type="primary"):
                 df_editado_rec["Valor_Base"] = df_editado_rec["Valor_Base"].apply(parse_br_to_float)
@@ -1223,7 +1610,7 @@ elif menu == "Recorrentes":
                     df_fluxo["ID"] = df_fluxo["ID"].astype(str)
                     df_fluxo_novo = df_fluxo.copy()
                     df_fluxo_novo["Data_Efetivacao_dt"] = pd.to_datetime(df_fluxo_novo["Data_Efetivacao"]).dt.date
-                    hoje_date = datetime.now().date()
+                    hoje_date = agora_brasilia().date()
                     
                     for rec_id in ids_excluir:
                         mascara_apagar = (df_fluxo_novo["ID"].str.startswith(f"REC_{rec_id}")) & (df_fluxo_novo["Status"] == "A") & (df_fluxo_novo["Data_Efetivacao_dt"] >= hoje_date)
@@ -1251,13 +1638,14 @@ elif menu == "Recorrentes":
         st.subheader("📅 Projetar Previsões Futuras")
         
         opcoes_itens = ["Todos"] + df_recorrentes["Descricao"].tolist() if not df_recorrentes.empty else ["Todos"]
+        hoje_br = agora_brasilia()
         
         col_item, col_proj1, col_proj2, col_proj3 = st.columns([3, 2, 2, 2])
         itens_selecionados = col_item.multiselect("Itens a Projetar", opcoes_itens, default=["Todos"], placeholder="🔍 Escolha ou digite...")
         
         meses_projetar = col_proj1.selectbox("Qtd. de Meses", [3, 6, 12, 24, 36], index=2)
-        mes_inicio = col_proj2.selectbox("Mês Início", list(range(1, 13)), index=datetime.now().month-1)
-        ano_inicio = col_proj3.number_input("Ano Início", min_value=2020, max_value=2030, value=datetime.now().year)
+        mes_inicio = col_proj2.selectbox("Mês Início", list(range(1, 13)), index=hoje_br.month-1)
+        ano_inicio = col_proj3.number_input("Ano Início", min_value=2020, max_value=2030, value=hoje_br.year)
         
         st.markdown("<br>", unsafe_allow_html=True)
         if st.button("🚀 Injetar Previsões", type="primary", use_container_width=True):
@@ -1267,7 +1655,7 @@ elif menu == "Recorrentes":
                 st.warning("Por favor, selecione pelo menos um item ou 'Todos'.")
             else:
                 novos_lancamentos = []
-                hoje = datetime.now()
+                hoje = agora_brasilia()
                 
                 if "Todos" in itens_selecionados:
                     df_alvo = df_recorrentes
@@ -1279,7 +1667,7 @@ elif menu == "Recorrentes":
                         dia_venc = int(float(row["Dia_Vencimento"]))
                         valor_base = float(row["Valor_Base"])
                         rec_id = str(row["ID"])
-                    except:
+                    except Exception:
                         continue 
                     
                     valor_final = -valor_base if row["Tipo"] == "Saída" else valor_base
@@ -1299,7 +1687,7 @@ elif menu == "Recorrentes":
                                 "Categoria": row["Categoria"], 
                                 "Descricao": row["Descricao"], 
                                 "Valor": valor_final, 
-                                "Status": "A",          # <-- nasce ativo
+                                "Status": "A",
                                 "Origem": "Recorrente", 
                                 "Cartao": ""
                             })
@@ -1335,7 +1723,7 @@ elif menu == "Cadastros":
         res_cat = st.data_editor(
             df_cat,
             num_rows="dynamic",
-            use_container_width=False,
+            use_container_width=True,
             hide_index=True,
             column_config={
                 "Categoria": st.column_config.TextColumn("Categoria", width="medium"),
@@ -1349,12 +1737,28 @@ elif menu == "Cadastros":
         colunas_cartao = ["Cartao", "Vencimento_Cartao", "Melhor_Dia_Compra"]
         if "Cartao" in df_cadastros.columns:
             df_cart = df_cadastros[[c for c in colunas_cartao if c in df_cadastros.columns]].dropna(how="all")
+            if "Vencimento_Cartao" not in df_cart.columns: df_cart["Vencimento_Cartao"] = None
             if "Melhor_Dia_Compra" not in df_cart.columns: df_cart["Melhor_Dia_Compra"] = None
-        else: df_cart = pd.DataFrame(columns=colunas_cartao)
+        else:
+            df_cart = pd.DataFrame(columns=colunas_cartao)
+        df_cart["Vencimento_Cartao"] = pd.to_numeric(df_cart["Vencimento_Cartao"], errors="coerce")
+        df_cart["Melhor_Dia_Compra"] = pd.to_numeric(df_cart["Melhor_Dia_Compra"], errors="coerce")
         df_cart.index = range(1, len(df_cart) + 1)
         df_cart["Excluir"] = False
         
-        res_cart = st.data_editor(df_cart, num_rows="dynamic", use_container_width=False, key="ed_cart")
+        res_cart = st.data_editor(
+            df_cart,
+            num_rows="dynamic",
+            use_container_width=True,
+            hide_index=True,
+            column_config={
+                "Cartao": st.column_config.TextColumn("Cartão", width="medium"),
+                "Vencimento_Cartao": st.column_config.NumberColumn("Dia Venc.", min_value=1, max_value=31, step=1, format="%d"),
+                "Melhor_Dia_Compra": st.column_config.NumberColumn("Melhor Dia", min_value=1, max_value=31, step=1, format="%d"),
+                "Excluir": st.column_config.CheckboxColumn("Excluir", default=False, width="small"),
+            },
+            key="ed_cart"
+        )
 
     if st.button("Salvar Tudo", type="primary"):
         res_cat["Excluir"] = res_cat["Excluir"].fillna(False)
@@ -1362,8 +1766,7 @@ elif menu == "Cadastros":
         cat_salvas = res_cat[(res_cat["Excluir"] == False) & (res_cat["Categoria"].notna()) & (res_cat["Categoria"] != "")].drop(columns=["Excluir"]).reset_index(drop=True)
         cart_salvos = res_cart[(res_cart["Excluir"] == False) & (res_cart["Cartao"].notna()) & (res_cart["Cartao"] != "")].drop(columns=["Excluir"]).reset_index(drop=True)
         df_final = pd.concat([cat_salvas, cart_salvos], axis=1)
-        if not df_final.empty: df_final.loc[0, "Saldo_Inicial"] = novo_saldo_ini
-        else: df_final.loc[0, "Saldo_Inicial"] = novo_saldo_ini
+        df_final.loc[0, "Saldo_Inicial"] = novo_saldo_ini
         save_data("Cadastros", df_final)
         st.success("Configurações salvas!")
         st.rerun()
